@@ -1,31 +1,40 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Home } from './pages/Home';
-import { PostDetail } from './pages/PostDetail';
-import { ThemeToggle } from './components/ThemeToggle';
-import { useTheme } from './context/ThemeContext.js';
-import './App.css';
 
-function App() {
-  const { isDark } = useTheme();
-  const navClass = isDark ? 'navbar-dark bg-dark' : 'navbar-light bg-light';
+
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { useEffect, useState } from 'react';
+
+type User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export default function CustomSlotProps() {
+  const [users, setUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then((res) => res.json())
+      .then((data: User[]) => setUsers(data));
+  }, []);
 
   return (
-    <Router>
-      <nav className={`navbar navbar-expand-lg ${navClass}`}>
-        <div className="container d-flex justify-content-between align-items-center">
-          <a className="navbar-brand fw-bold" href="/">
-            📱 Social Media
-          </a>
-          <ThemeToggle />
-        </div>
-      </nav>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <DatePicker
+        slotProps={{
+          openPickerIcon: {
+            color: 'primary',
+          },
+        }}
+      />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/post/:id" element={<PostDetail />} />
-      </Routes>
-    </Router>
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>{user.name}</li>
+        ))}
+      </ul>
+    </LocalizationProvider>
   );
 }
-
-export default App;
